@@ -1,7 +1,6 @@
 import os
 import platform
 from datetime import date
-import dotenv
 import requests
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -62,12 +61,15 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-dotenv.load_dotenv()
 if "seoulkey" in st.secrets:
     인증키 = st.secrets["seoulkey"]
 else:
+    try:
+        import dotenv
+        dotenv.load_dotenv()
+    except ImportError:
+        pass
     인증키 = os.getenv("seoulkey")
-
 font_path = "/usr/share/fonts/truetype/nanum/NanumGothic.ttf"
 if os.path.exists(font_path):
     fm.fontManager.addfont(font_path)
