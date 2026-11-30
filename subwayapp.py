@@ -204,3 +204,63 @@ with tab1:
     )
     ax2.plot(
         top10.index,
+        top10['GTOFF_TNOPE'],
+        color='#10B981',
+        marker='s',
+        markersize=6.5,
+        markerfacecolor='#FFFFFF',
+        markeredgewidth=2,
+        linewidth=2.2,
+        label='하차총승객수',
+        zorder=3
+    )
+    ax2.set_ylabel('승·하차 승객수 (명)', fontsize=11, fontweight='bold', color='#334155')
+    max_single = max(top10['GTON_TNOPE'].max(), top10['GTOFF_TNOPE'].max(), 140000)
+    ax2.set_ylim(0, int(max_single * 1.15))
+    ax2.spines['top'].set_visible(False)
+
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(
+        lines1 + lines2,
+        labels1 + labels2,
+        loc='upper right',
+        frameon=True,
+        facecolor='#FFFFFF',
+        edgecolor='#E2E8F0',
+        fontsize=10
+    )
+
+    formatted_date = f"{use_ymd[:4]}년 {use_ymd[4:6]}월 {use_ymd[6:8]}일"
+    plt.title(
+        f"[{formatted_date}] 지하철 역명(호선명) 기준 승하차 인원 TOP 10",
+        fontsize=14,
+        fontweight='bold',
+        color='#0F172A',
+        pad=16
+    )
+
+    plt.tight_layout()
+    st.pyplot(fig)
+
+with tab2:
+    display_df = df[['SBWY_ROUT_LN_NM', 'SBWY_STNS_NM', 'GTON_TNOPE', 'GTOFF_TNOPE', '총승객수']].sort_values(
+        by='총승객수', ascending=False
+    ).reset_index(drop=True)
+    display_df.columns = ['호선명', '역명', '승차총승객수', '하차총승객수', '총승객수']
+
+    st.dataframe(
+        display_df,
+        use_container_width=True,
+        height=450,
+        column_config={
+            "승차총승객수": st.column_config.NumberColumn(format="%d 명"),
+            "하차총승객수": st.column_config.NumberColumn(format="%d 명"),
+            "총승객수": st.column_config.ProgressColumn(
+                "총승객수 (비율)",
+                format="%d 명",
+                min_value=0,
+                max_value=int(display_df['총승객수'].max()),
+            ),
+        },
+    )
