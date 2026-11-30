@@ -1,4 +1,5 @@
 import os
+import platform
 from datetime import date
 import requests
 import pandas as pd
@@ -60,12 +61,26 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-인증키 = st.secrets["seoulkey"]
+try:
+    인증키 = st.secrets["seoulkey"]
+except Exception:
+    try:
+        import dotenv
+        dotenv.load_dotenv()
+    except ImportError:
+        pass
+    인증키 = os.getenv("seoulkey")
 
 font_path = "/usr/share/fonts/truetype/nanum/NanumGothic.ttf"
 if os.path.exists(font_path):
     fm.fontManager.addfont(font_path)
-plt.rc('font', family='NanumGothic')
+    plt.rc('font', family='NanumGothic')
+elif platform.system() == 'Windows':
+    plt.rc('font', family='Malgun Gothic')
+elif platform.system() == 'Darwin':
+    plt.rc('font', family='AppleGothic')
+else:
+    plt.rc('font', family='NanumGothic')
 plt.rcParams['axes.unicode_minus'] = False
 
 with st.sidebar:
@@ -86,6 +101,10 @@ with st.expander("📘 프로젝트 설명서 보기 (클릭하여 펼치기)", 
 st.error('README.md 파일에서 더 자세한 프로젝트 설명을 볼수 있습니다. [우측 상단에 깃허브 아이콘 클릭]')
 
 st.divider()
+
+if not 인증키:
+    st.error("API 인증키(`seoulkey`)를 찾을 수 없습니다. 로컬의 `.env` 파일 또는 스트림릿 클라우드 Secrets 설정을 확인해 주세요.")
+    st.stop()
 
 use_ymd = selected_date.strftime("%Y%m%d")
 url = f'http://openapi.seoul.go.kr:8088/{인증키}/json/CardSubwayStatsNew/1/1000/{use_ymd}/'
